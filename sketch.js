@@ -28,6 +28,9 @@ function setup() {
     hasWater = true;
     let addPx = waterIncrementMl / mlPerPx;
     waterLevel = min(waterLevel + addPx, tankH);
+
+    // 检查沉淀是否可以溶解
+    dissolvePrecip();
   });
 
   addSaltBtn = createButton('加盐 (1g)');
@@ -150,6 +153,25 @@ function addPrecipParticle(amount) {
   }
 }
 
+// 自动溶解沉淀
+function dissolvePrecip() {
+  let maxDissolve = getMaxDissolve();
+  let needed = maxDissolve - dissolvedSalt;
+  if (needed <= 0 || precipParticles.length === 0) return;
+
+  // 每克盐生成 particlesPerGram 个粒子
+  let dissolveParticles = min(needed * particlesPerGram, precipParticles.length);
+
+  for (let i = 0; i < dissolveParticles; i++) {
+    let idx = floor(random(precipParticles.length));
+    let p = precipParticles.splice(idx, 1)[0]; // 从沉淀中取出
+    saltParticles.push(p);
+  }
+
+  dissolvedSalt += dissolveParticles / particlesPerGram;
+  dissolvedSalt = min(dissolvedSalt, maxDissolve);
+}
+
 function updateSaltParticles() {
   for (let p of saltParticles) {
     p.x += p.vx * 0.3;
@@ -173,5 +195,3 @@ function updatePrecipParticles() {
     ellipse(p.x, p.y, 4, 4);
   }
 }
-
-
